@@ -1,10 +1,11 @@
-This is just a simple add-on that enables raw mouse input and disables raw mouse acceleration.
+A simple add-on that turns on raw mouse input for you. I wrote it because I usually forget to activate it myself.
 
-I wrote this add-on, since I usually forget to activate raw mouse input.
+### What it does
 
-After loading, the add-on displays a message, so you know it's active.
-
-**New in 4.0.0:** Turn the camera slower than the game's slider allows. It's under "Camera Turn Speed" in the options.
+- Enables **raw mouse input**
+- Disables **raw mouse acceleration**
+- **New in 4.0.0:** Turn the camera slower than the game's slider allows. It's under **Camera Turn Speed** in the options.
+- Shows a short message after loading, so you know it's active
 
 ### Why do I need raw input?
 
