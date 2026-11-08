@@ -3,6 +3,7 @@
 ## Notes: Sets the CVars for raw mouse input and disables raw mouse acceleration.
 ## Author: Marris
 ## Version: @project-version@
+## IconTexture: Interface\AddOns\AlwaysRaw\Media\icon
 ## SavedVariables: AlwaysRaw_Settings
 ## OptionalDeps: Ace3
 
