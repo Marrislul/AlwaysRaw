@@ -145,17 +145,42 @@ function AlwaysRaw:OnEnable()
     self:RegisterEvent("PLAYER_LOGIN", "ApplySettings")
 end
 
+-- The game can load a mouse CVar from its config without using it: rawMouseEnable reads 1
+-- but acts like 0 until the value changes. So set another value first.
+local function ForceCVar(name, value, otherValue)
+    SetCVar(name, otherValue)
+    SetCVar(name, value)
+end
+
 function AlwaysRaw:ApplySettings()
     local settings = self.db.profile
-    
-    -- Apply the settings to CVars
-    SetCVar("rawMouseEnable", settings.RawMouseEnabled and 1 or 0)
-    SetCVar("rawMouseAccelerationEnable", settings.RawMouseAccelerationDisabled and 0 or 1)
+
+    if settings.RawMouseEnabled then
+        ForceCVar("rawMouseEnable", 1, 0)
+    else
+        SetCVar("rawMouseEnable", 0)
+    end
+    self:ApplyMouseAcceleration()
     self:ApplyCameraSpeed()
 
     -- Print confirmation if enabled
     if settings.PrintEnabled then
         self:Print("Settings applied.")
+    end
+end
+
+-- rawMouseAccelerationEnable was removed in 2024; mouseAcceleration replaced it
+-- (-1 follows the Windows setting, 0 off, 1 on). Older clients still get the old CVar.
+function AlwaysRaw:ApplyMouseAcceleration()
+    local disable = self.db.profile.RawMouseAccelerationDisabled
+    if C_CVar.GetCVar("mouseAcceleration") then
+        if disable then
+            ForceCVar("mouseAcceleration", 0, -1)
+        else
+            SetCVar("mouseAcceleration", C_CVar.GetCVarDefault("mouseAcceleration"))
+        end
+    else
+        SetCVar("rawMouseAccelerationEnable", disable and 0 or 1)
     end
 end
 

@@ -1,3 +1,3 @@
-4.0.0:
-- added camera turn speed settings: set the mouse look speed below (or above) the limits of the game's slider, with the up/down speed either at half of it like the game does or set on its own
-- AlwaysRaw now shows its icon in the addon list
+5.0.0:
+- fixed raw mouse input not turning on after login, although the game showed it as on
+- "Disable Mouse Acceleration" works again: the game had replaced its setting in 2024
