@@ -1,3 +1,2 @@
-5.0.0:
-- fixed raw mouse input not turning on after login, although the game showed it as on
-- "Disable Mouse Acceleration" works again: the game had replaced its setting in 2024
+5.0.1:
+- updated for 12.1.7
