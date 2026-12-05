@@ -1,2 +1,2 @@
-5.0.1:
-- updated for 12.1.7
+5.0.2:
+- raw mouse input is set again a few seconds after the loading screen, because at login it is sometimes too early

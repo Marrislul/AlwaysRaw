@@ -143,6 +143,14 @@ end
 
 function AlwaysRaw:OnEnable()
     self:RegisterEvent("PLAYER_LOGIN", "ApplySettings")
+    self:RegisterEvent("LOADING_SCREEN_DISABLED")
+end
+
+-- At login it can be too early: players still had to turn raw input off and on by hand
+-- to make it work. So set the mouse CVars again a few seconds after the first loading screen.
+function AlwaysRaw:LOADING_SCREEN_DISABLED()
+    self:UnregisterEvent("LOADING_SCREEN_DISABLED")
+    C_Timer.After(3, function() self:ApplyMouseSettings() end)
 end
 
 -- The game can load a mouse CVar from its config without using it: rawMouseEnable reads 1
@@ -153,20 +161,22 @@ local function ForceCVar(name, value, otherValue)
 end
 
 function AlwaysRaw:ApplySettings()
-    local settings = self.db.profile
+    self:ApplyMouseSettings()
+    self:ApplyCameraSpeed()
 
-    if settings.RawMouseEnabled then
+    -- Print confirmation if enabled
+    if self.db.profile.PrintEnabled then
+        self:Print("Settings applied.")
+    end
+end
+
+function AlwaysRaw:ApplyMouseSettings()
+    if self.db.profile.RawMouseEnabled then
         ForceCVar("rawMouseEnable", 1, 0)
     else
         SetCVar("rawMouseEnable", 0)
     end
     self:ApplyMouseAcceleration()
-    self:ApplyCameraSpeed()
-
-    -- Print confirmation if enabled
-    if settings.PrintEnabled then
-        self:Print("Settings applied.")
-    end
 end
 
 -- rawMouseAccelerationEnable was removed in 2024; mouseAcceleration replaced it
