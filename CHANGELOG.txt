@@ -1,2 +1,3 @@
-5.0.2:
-- raw mouse input is set again a few seconds after the loading screen, because at login it is sometimes too early
+5.1.0:
+- new option "Fix Raw Input Not Working": turns raw input off and on again after loading in, for players who had to do that by hand
+- without that option, raw input is no longer set again after the loading screen

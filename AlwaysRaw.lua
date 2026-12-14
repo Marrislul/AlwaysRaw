@@ -7,6 +7,7 @@ local AceDB = LibStub("AceDB-3.0")
 local defaults = {
     profile = {
         RawMouseEnabled = true,
+        RawMouseFix = false,
         RawMouseAccelerationDisabled = true,
         PrintEnabled = true,
         CameraSpeedEnabled = false,
@@ -41,6 +42,19 @@ local options = {
             end,
             order = 1,  -- Ensure this is the lowest number to appear first
         },
+        RawMouseFix = {
+            type = "toggle",
+            name = "Fix Raw Input Not Working",
+            desc = "Only if raw input works just after you turn it off and on again. AlwaysRaw then does that for you after loading in.",
+            width = "full",
+            disabled = function() return not AlwaysRaw.db.profile.RawMouseEnabled end,
+            get = function(info) return AlwaysRaw.db.profile.RawMouseFix end,
+            set = function(info, value)
+                AlwaysRaw.db.profile.RawMouseFix = value
+                if value then AlwaysRaw:FixRawMouse() end
+            end,
+            order = 2,
+        },
         RawMouseAccelerationDisabled = {
             type = "toggle",
             name = "Disable Mouse Acceleration",
@@ -50,7 +64,7 @@ local options = {
                 AlwaysRaw.db.profile.RawMouseAccelerationDisabled = value 
                 AlwaysRaw:ApplySettings()
             end,
-            order = 2,
+            order = 3,
         },
         PrintEnabled = {
             type = "toggle",
@@ -61,7 +75,7 @@ local options = {
                 AlwaysRaw.db.profile.PrintEnabled = value 
                 AlwaysRaw:ApplySettings()
             end,
-            order = 3,
+            order = 4,
         },
         CameraHeader = {
             type = "header",
@@ -143,14 +157,52 @@ end
 
 function AlwaysRaw:OnEnable()
     self:RegisterEvent("PLAYER_LOGIN", "ApplySettings")
+    self:RegisterEvent("LOADING_SCREEN_ENABLED")
     self:RegisterEvent("LOADING_SCREEN_DISABLED")
 end
 
--- At login it can be too early: players still had to turn raw input off and on by hand
--- to make it work. So set the mouse CVars again a few seconds after the first loading screen.
+-- With the fix option on, turn raw input off and on again once, 3 s after the loading screen is gone.
+-- A reload can show a second loading screen right after the first, so each one starts the wait again.
+-- The wait starts in the next frame: loading runs in one long frame, and a timer started in it
+-- counts that frame too, so it went off after about 1 s.
+function AlwaysRaw:LOADING_SCREEN_ENABLED()
+    self.fixWait = nil
+end
+
 function AlwaysRaw:LOADING_SCREEN_DISABLED()
+    if not self.db.profile.RawMouseFix then return end
+    local wait = {}
+    self.fixWait = wait
+    C_Timer.After(0, function()
+        C_Timer.After(3, function()
+            if self.fixWait == wait then self:FixRawMouse() end
+        end)
+    end)
+end
+
+-- Some players still had to turn raw input off and on by hand after login, even after AlwaysRaw
+-- had set it to 0 and back to 1, and setting it again 3 s after the loading screen didn't help either.
+-- By hand, 0 lasts for a while before 1 comes, so do the same: the other values for a second, then
+-- the wanted ones. Acceleration too, in case that is the part that doesn't take.
+function AlwaysRaw:FixRawMouse()
+    local settings = self.db.profile
+    if not settings.RawMouseEnabled then return end
+
+    -- Once per session is enough: done by hand, it held for the whole day.
+    self.fixWait = nil
+    self:UnregisterEvent("LOADING_SCREEN_ENABLED")
     self:UnregisterEvent("LOADING_SCREEN_DISABLED")
-    C_Timer.After(3, function() self:ApplyMouseSettings() end)
+
+    SetCVar("rawMouseEnable", 0)
+    if settings.RawMouseAccelerationDisabled and C_CVar.GetCVar("mouseAcceleration") then
+        SetCVar("mouseAcceleration", -1)
+    end
+    C_Timer.After(1, function()
+        self:ApplyMouseSettings()
+        if self.db.profile.PrintEnabled then
+            self:Print("Raw input turned off and on again.")
+        end
+    end)
 end
 
 -- The game can load a mouse CVar from its config without using it: rawMouseEnable reads 1
