@@ -1,3 +1,2 @@
-5.1.0:
-- new option "Fix Raw Input Not Working": turns raw input off and on again after loading in, for players who had to do that by hand
-- without that option, raw input is no longer set again after the loading screen
+5.1.1:
+- Settings are applied at login again. With some other addons installed, they were only applied after you changed an option.

@@ -155,10 +155,12 @@ function AlwaysRaw:OnInitialize()
     self.optionsFrame = AceConfigDialog:AddToBlizOptions("AlwaysRaw", "AlwaysRaw")
 end
 
+-- AceAddon calls OnEnable during PLAYER_LOGIN. Registering PLAYER_LOGIN here can miss that same
+-- event (it depends on which other Ace addons are loaded), so apply right away.
 function AlwaysRaw:OnEnable()
-    self:RegisterEvent("PLAYER_LOGIN", "ApplySettings")
     self:RegisterEvent("LOADING_SCREEN_ENABLED")
     self:RegisterEvent("LOADING_SCREEN_DISABLED")
+    self:ApplySettings()
 end
 
 -- With the fix option on, turn raw input off and on again once, 3 s after the loading screen is gone.
